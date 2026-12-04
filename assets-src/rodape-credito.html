@@ -1,0 +1,23 @@
+<!--
+ÚLTIMA LINHA DO RODAPÉ COM O CRÉDITO: padrão desde 01/12/2026 (revisão do Lote Dublin 5).
+Bug que corrige: com flex + space-between, o "Website by Sentiero AI" ficava à esquerda em 320 px e pulava
+para a direita a partir de 390 px, desalinhado do resto do rodapé (os 5 sites do lote 5 tinham isso).
+Regras:
+ - no celular (até 700 px) tudo empilhado e alinhado à esquerda, na mesma margem do resto do rodapé;
+ - no computador: copyright à esquerda, crédito à direita;
+ - o crédito tem link para https://instagram.com/wxrtiz, letra de 14 px ou mais, contraste 4,5:1;
+ - nenhum botão fixo por cima (a barra e o botão flutuante do whatsapp-cta.html somem quando o rodapé aparece);
+ - o aviso de prévia, quando houver, fica numa linha própria ACIMA desta, não espremido ao lado.
+O _ferramentas/dispositivos.py confere o alinhamento, o link e se algo cobre o rodapé.
+-->
+<style>
+.rod-fim{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-top:32px;padding-top:20px;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35);font-size:15px;line-height:1.5}
+.rod-fim p{margin:0}
+.rod-fim a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:700px){.rod-fim{flex-direction:column;align-items:flex-start;gap:6px}}
+</style>
+
+<div class="rod-fim">
+ <p>&copy; 2026 Nome do Negócio · Cidade</p>
+ <p class="credito">Website by <a href="https://instagram.com/wxrtiz" target="_blank" rel="noopener">Sentiero AI</a></p>
+</div>

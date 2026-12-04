@@ -1,0 +1,67 @@
+<!--
+MENU SANDUÍCHE DO CELULAR: modelo oficial (testado em 30/11/2026 na Auto Escola Anchieta).
+Copie as três partes para o index.src.html e troque só as cores (variáveis) e os links.
+Ele já resolve os bugs que apareceram nos sites anteriores:
+ - página rolando por trás do menu aberto no iPhone (overflow:hidden no body NÃO trava no Safari):
+   o body fica position:fixed no ponto em que estava e volta para o mesmo lugar ao fechar;
+ - topo (com o X) sumindo quando o body fica fixo: o header vira position:fixed enquanto o menu está aberto;
+ - borda do menu vazando por cima do topo (Kactus): esconder com opacity + visibility, nunca só com transform;
+ - barra fixa de baixo por cima do menu: escondida com body.menu-on;
+ - link do menu levando a seção para trás do topo fixo: scroll-margin-top nas seções com id;
+ - menu que não fecha: fecha no X, no Esc, ao tocar num link e ao alargar a tela;
+ - botão do menu fora do canto (Baked By Bec, 01/12/2026): o nav tinha margin-left:auto e, escondido no
+   celular, nada empurrava o resto para a direita. Quem empurra é o LOGO (.logo{margin-right:auto}).
+   Ordem no topo: logo, (nav), idioma com bandeiras, botão de ação, botão do menu SEMPRE por último,
+   na mesma distância da borda que o logo, centralizado na altura do topo.
+O _ferramentas/dispositivos.py testa a trava sozinho (chave "menu" no resultado).
+-->
+
+<!-- 1. CSS (dentro do <style>) -->
+<style>
+header .wrap,.hd{display:flex;align-items:center;gap:10px}
+.logo{margin-right:auto}   /* quem empurra os botões para a direita é o logo, nunca o nav */
+section[id],main[id]{scroll-margin-top:calc(var(--hh,76px) - 1px)}
+.menu-bt{display:none;width:46px;height:46px;flex:none;border-radius:12px;border:2px solid currentColor;background:transparent;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.menu-bt i{display:block;width:20px;height:2.5px;border-radius:2px;background:currentColor;position:relative;transition:background .2s}
+.menu-bt i::before,.menu-bt i::after{content:"";position:absolute;left:0;width:20px;height:2.5px;border-radius:2px;background:currentColor;transition:transform .25s}
+.menu-bt i::before{top:-7px}.menu-bt i::after{top:7px}
+.menu-bt[aria-expanded="true"] i{background:transparent}
+.menu-bt[aria-expanded="true"] i::before{transform:translateY(7px) rotate(45deg)}
+.menu-bt[aria-expanded="true"] i::after{transform:translateY(-7px) rotate(-45deg)}
+.menu{position:fixed;left:0;right:0;top:var(--hh,77px);bottom:0;z-index:29;background:#fff;padding:14px 22px calc(24px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.menu.on{opacity:1;visibility:visible}
+.menu ul{list-style:none}
+.menu li a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0;text-decoration:none}
+html.menu-on,body.menu-on{overflow:hidden}
+body.menu-on header{position:fixed;left:0;right:0;top:0}
+body.menu-on .mbar,body.menu-on .wa-flut,body.menu-on .fala{display:none!important}
+@media (max-width:980px){ header nav{display:none} .menu-bt{display:inline-flex} }  /* header nav: um nav{} solto escondia outras barras (Bec) */
+</style>
+
+<!-- 2. HTML: o botão vai dentro do <header>; o menu logo depois do </header> -->
+<button class="menu-bt" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><i></i></button>
+<div class="menu" id="menu" aria-label="Menu">
+ <ul>
+  <li><a href="#secao-1">Seção 1</a></li>
+  <li><a href="#secao-2">Seção 2</a></li>
+ </ul>
+ <!-- botões de WhatsApp / Instagram aqui -->
+</div>
+
+<!-- 3. JS (dentro da função principal do site) -->
+<script>
+(function(){
+ var bt=document.querySelector(".menu-bt"),m=document.getElementById("menu"),hd=document.querySelector("header"),H=document.documentElement;
+ function alt(){H.style.setProperty("--hh",hd.getBoundingClientRect().height+"px")}
+ var Y=0,trav=false;
+ function trava(on){var st=document.body.style;
+  if(on&&!trav){trav=true;Y=window.scrollY;H.classList.add("menu-on");st.position="fixed";st.top=(-Y)+"px";st.left="0";st.right="0";st.width="100%"}
+  else if(!on&&trav){trav=false;H.classList.remove("menu-on");st.position=st.top=st.left=st.right=st.width="";window.scrollTo({top:Y,left:0,behavior:"instant"})}}
+ function set(on){if(on)alt();m.classList.toggle("on",on);document.body.classList.toggle("menu-on",on);trava(on);bt.setAttribute("aria-expanded",on);bt.setAttribute("aria-label",on?"Fechar menu":"Abrir menu")}
+ bt.addEventListener("click",function(){set(!m.classList.contains("on"))});
+ m.addEventListener("click",function(e){if(e.target.closest("a"))set(false)});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false)});
+ window.addEventListener("resize",function(){if(innerWidth>980)set(false);alt()});
+ alt();
+})();
+</script>

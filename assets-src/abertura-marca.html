@@ -1,0 +1,84 @@
+<!--
+ABERTURA COM A MARCA (loader): padrão de TODO site novo desde 30/11/2026 (modelo: Auto Escola Anchieta).
+Quando a pessoa abre o link, aparece por 1,5 a 2,8 s uma tela com o logo em vetor montando, o nome,
+a frase curta e uma barra de progresso com uma peça do ramo; depois a tela sobe e o topo do site entra
+palavra por palavra.
+
+Copie as quatro partes para o index.src.html. Troque:
+ - CHAVE "xxx-intro" pelo nome do site (ex.: "anc-intro"), nas partes 1 e 4;
+ - as cores (--in-fundo, --in-cor, --in-destaque) pelas da marca;
+ - {{MARCA}} pelo símbolo em vetor do build.py; o nome e a frase;
+ - a peça que anda na barra (.in-peca): no ramo dela (carro na autoescola, tesoura no salão, pão na
+   padaria, pata no pet shop). Sem peça, a barra sozinha já funciona.
+A abertura também é o lugar da ideia do site: não copie a da Anchieta igual, adapte ao ramo.
+
+Regras que já evitam os bugs (não tire nenhuma):
+ - só existe com JS ligado: a classe "js" no <html> vem de um script no <head>; sem JS ninguém fica preso;
+ - uma vez por visita (sessionStorage); quem volta para o site na mesma aba não vê de novo;
+ - nunca com prefers-reduced-motion;
+ - tempo mínimo de 1,5 s (para a marca ser vista) e máximo de 2,8 s, mesmo se a página não terminar
+   de carregar (fotos pesadas, Maps);
+ - socorro no <head>: em 4 s a página aparece de qualquer jeito, mesmo se o JS principal quebrar;
+ - aria-hidden na abertura (leitor de tela vai direto ao conteúdo);
+ - sem sombra, sem backdrop-filter, sem vídeo: abre rápido no 4G.
+O _ferramentas/dispositivos.py confere tudo isso sozinho (linha "abertura" no começo do resultado).
+-->
+
+<!-- 1. HEAD: logo depois do <title>/meta, ANTES do <style> -->
+<script>(function(h){h.classList.add("js");try{if(sessionStorage.getItem("xxx-intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)h.classList.add("sem-intro")}catch(e){}setTimeout(function(){h.classList.add("sem-intro","intro-fim","pronto")},4000)})(document.documentElement)</script>
+
+<!-- 2. CSS (dentro do <style>) -->
+<style>
+:root{--in-fundo:#1C1F24;--in-cor:#fff;--in-destaque:#F5620A}
+#intro{display:none}
+.js #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--in-fundo);color:var(--in-cor);transition:transform .7s cubic-bezier(.75,0,.2,1),visibility 0s .7s}
+.sem-intro #intro{display:none!important}
+.js:not(.sem-intro):not(.intro-fim) body{overflow:hidden}
+#intro.sai{transform:translateY(-100%);visibility:hidden}
+.in-c{display:grid;justify-items:center;gap:12px;width:min(320px,80vw);text-align:center}
+.in-s{width:140px;height:110px}
+.in-s svg{width:100%;height:100%;overflow:visible}
+/* cada parte do logo sobe em sequência (path, circle, g...) */
+.in-s svg>*{opacity:0;transform:translateY(24px);animation:inSobe .7s cubic-bezier(.2,.9,.3,1.2) forwards}
+.in-s svg>*:nth-child(2){animation-delay:.18s}.in-s svg>*:nth-child(3){animation-delay:.3s}
+@keyframes inSobe{to{opacity:1;transform:none}}
+.in-n{font:800 clamp(38px,12vw,54px)/1 var(--f-tt,sans-serif);color:var(--in-destaque);letter-spacing:.03em;opacity:0;animation:inFade .5s .45s forwards}
+.in-t{font:700 13px/1.3 var(--f-tx,sans-serif);letter-spacing:.24em;text-transform:uppercase;opacity:0;animation:inFade .5s .6s forwards}
+@keyframes inFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.in-p{position:relative;width:100%;height:30px;margin-top:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.in-p i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--in-destaque);opacity:.3;animation:inBarra 1.3s .2s cubic-bezier(.4,0,.2,1) forwards}
+.in-p .in-peca{position:absolute;top:3px;width:48px;height:24px;left:-50px;animation:inPeca 1.3s .2s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes inBarra{to{width:100%}}
+@keyframes inPeca{to{left:calc(100% - 48px)}}
+
+/* entrada do topo depois da abertura: envolva cada palavra do h1 em <span class="w"> */
+.js .hero h1 .w{display:inline-block;opacity:0;transform:translateY(.45em);transition:opacity .55s,transform .65s cubic-bezier(.2,.9,.3,1.15)}
+.js:not(.sem-intro) .hero .lead,.js:not(.sem-intro) .hero .ctas{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.pronto .hero h1 .w{opacity:1;transform:none}
+.pronto .hero h1 .w:nth-child(2){transition-delay:.07s}.pronto .hero h1 .w:nth-child(3){transition-delay:.14s}.pronto .hero h1 .w:nth-child(4){transition-delay:.21s}.pronto .hero h1 .w:nth-child(5){transition-delay:.3s}
+.pronto .hero .lead,.pronto .hero .ctas{opacity:1!important;transform:none!important}
+.pronto .hero .lead{transition-delay:.45s!important}.pronto .hero .ctas{transition-delay:.55s!important}
+@media (prefers-reduced-motion:reduce){.js .hero h1 .w{opacity:1;transform:none;transition:none}}
+</style>
+
+<!-- 3. HTML: primeira coisa dentro do <body> -->
+<div id="intro" aria-hidden="true"><div class="in-c">
+ <div class="in-s">{{MARCA}}</div>
+ <div class="in-n">NOME</div>
+ <div class="in-t">Ramo · Bairro</div>
+ <div class="in-p"><i></i><!-- peça do ramo, ex.: <svg class="in-peca" viewBox="0 0 48 24">...</svg> --></div>
+</div></div>
+
+<!-- 4. JS (dentro da função principal do site) -->
+<script>
+(function(){
+ var el=document.getElementById("intro"),h=document.documentElement;
+ function pronto(){h.classList.add("pronto")}
+ if(!el||h.classList.contains("sem-intro")){if(el)el.remove();requestAnimationFrame(pronto);return}
+ try{sessionStorage.setItem("xxx-intro","1")}catch(e){}
+ var t0=performance.now(),foi=false;
+ function sai(){if(foi)return;foi=true;var falta=Math.max(0,1500-(performance.now()-t0));setTimeout(function(){el.classList.add("sai");h.classList.add("intro-fim");setTimeout(pronto,250);setTimeout(function(){el.remove()},900)},falta)}
+ if(document.readyState==="complete")sai();else window.addEventListener("load",sai);
+ setTimeout(sai,2800);
+})();
+</script>

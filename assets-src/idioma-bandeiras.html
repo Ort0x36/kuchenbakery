@@ -1,0 +1,64 @@
+<!--
+SELETOR DE IDIOMA COM BANDEIRAS: opção, não obrigação (regra do Wendel, 01/12/2026).
+ANTES DE USAR, meça o topo do celular a 320, 364, 375, 390 e 430 px. Com logo largo ou nome + subtítulo
+(Ritinha), use só letras "EN | PT": a pílula de bandeiras empurra o nome para baixo do botão. Quando sobra
+espaço, bandeira + sigla (Mobilux) é o melhor: a bandeira faz a pessoa reconhecer de olho que é o idioma.
+Regras:
+ - bandeira em SVG desenhado aqui, nunca emoji (no Windows o emoji de bandeira vira "BR"/"US" em letra);
+ - bandeira + sigla (EN/PT) lado a lado; abaixo de 400 px só a bandeira, o nome completo fica no title e no aria-label;
+ - qual bandeira:
+   - português para brasileiros: Brasil; para portugueses: Portugal;
+   - inglês: Estados Unidos. Na Irlanda NUNCA a do Reino Unido (é assunto sensível lá),
+     e a da Irlanda significa irlandês (gaélico), não inglês;
+   - italiano: Itália;
+ - as bandeiras ficam sempre coloridas; o idioma ativo é marcado pelo fundo e pelo anel, não por apagar a bandeira;
+ - cada botão tem 44 px de altura; aria-pressed diz qual está ativo; o html[lang] muda junto;
+ - a escolha fica guardada (localStorage) e o padrão vem do navegador (navigator.language).
+O _ferramentas/dispositivos.py acusa "idiomaSemBandeira" se achar botão EN/PT só com texto.
+-->
+
+<!-- 1. CSS (dentro do <style>): troque as cores pelas da marca -->
+<style>
+.lang{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1.5px solid currentColor;flex:none}
+.lang button{display:inline-flex;align-items:center;gap:7px;min-height:40px;min-width:44px;padding:0 11px 0 9px;border:0;border-radius:999px;background:transparent;color:inherit;font-family:inherit;font-weight:700;font-size:14px;line-height:1;letter-spacing:.04em;cursor:pointer;transition:background .2s,color .2s}
+.lang button[aria-pressed="true"]{background:currentColor}
+.lang button[aria-pressed="true"] span{color:var(--lang-ativo-txt,#fff)}
+.lang .flag{width:24px;height:16px;border-radius:3px;flex:none;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.lang button[aria-pressed="true"] .flag{box-shadow:0 0 0 2px var(--lang-ativo-txt,#fff)}
+.lang button:focus-visible{outline:3px solid var(--lang-foco,#2D7FF9);outline-offset:2px}
+@media (max-width:400px){.lang button{padding:0 10px}.lang button span{display:none}}
+</style>
+
+<!-- 2. HTML (dentro do <header>, ANTES do .menu-bt; o botão do menu é sempre o último à direita) -->
+<div class="lang" role="group" aria-label="Language / Idioma">
+ <button type="button" data-lang="en" aria-pressed="true" title="English" aria-label="English">
+  <!-- Estados Unidos -->
+  <svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#B22234"/><path d="M0 2.31h30M0 5.38h30M0 8.46h30M0 11.54h30M0 14.62h30M0 17.69h30" stroke="#fff" stroke-width="1.54"/><rect width="13" height="10.77" fill="#3C3B6E"/><g fill="#fff"><circle cx="2.2" cy="2" r=".6"/><circle cx="5.1" cy="2" r=".6"/><circle cx="8" cy="2" r=".6"/><circle cx="10.9" cy="2" r=".6"/><circle cx="3.6" cy="4.2" r=".6"/><circle cx="6.5" cy="4.2" r=".6"/><circle cx="9.4" cy="4.2" r=".6"/><circle cx="2.2" cy="6.4" r=".6"/><circle cx="5.1" cy="6.4" r=".6"/><circle cx="8" cy="6.4" r=".6"/><circle cx="10.9" cy="6.4" r=".6"/><circle cx="3.6" cy="8.6" r=".6"/><circle cx="6.5" cy="8.6" r=".6"/><circle cx="9.4" cy="8.6" r=".6"/></g></svg>
+  <span>EN</span></button>
+ <button type="button" data-lang="pt" aria-pressed="false" title="Português" aria-label="Português">
+  <!-- Brasil -->
+  <svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#009C3B"/><path d="M15 2.2 27.6 10 15 17.8 2.4 10z" fill="#FFDF00"/><circle cx="15" cy="10" r="4.7" fill="#002776"/><path d="M10.5 9.1c3.1-.7 6.6-.2 9.1 1.6" stroke="#fff" stroke-width="1" fill="none"/></svg>
+  <span>PT</span></button>
+</div>
+
+<!-- Outras bandeiras (troque o <svg> do botão):
+ Portugal: <svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#DA291C"/><rect width="12" height="20" fill="#046A38"/><circle cx="12" cy="10" r="3.6" fill="#FFE900"/><circle cx="12" cy="10" r="2.1" fill="#DA291C"/></svg>
+ Itália:   <svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#CE2B37"/><rect width="20" height="20" fill="#F4F5F0"/><rect width="10" height="20" fill="#009246"/></svg>
+ Reino Unido (só fora da Irlanda): <svg class="flag" viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg>
+-->
+
+<!-- 3. JS (dentro da função principal do site): chama a troca de textos que o site já tem -->
+<script>
+(function(){
+ var bts=document.querySelectorAll(".lang button");
+ function usa(l){
+  document.documentElement.lang=l==="pt"?"pt-BR":"en-IE";
+  bts.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.lang===l)});
+  try{localStorage.setItem("lang",l)}catch(e){}
+  if(window.traduz)window.traduz(l); // a função do site que troca os textos (data-t)
+ }
+ bts.forEach(function(b){b.addEventListener("click",function(){usa(b.dataset.lang)})});
+ var salvo=null;try{salvo=localStorage.getItem("lang")}catch(e){}
+ usa(salvo||(/^pt/i.test(navigator.language)?"pt":"en"));
+})();
+</script>
